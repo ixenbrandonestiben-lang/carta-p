@@ -81,6 +81,8 @@
     font-size: 1.05rem;
     opacity: 0.94;
     text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    cursor: pointer;
+    pointer-events: auto;
   }
 
   /* Botones */
@@ -456,7 +458,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.set(0, 0.4, 7.2);
+    camera.position.set(0, 0.25, 7.0);
 
     // Iluminación realista
     scene.add(new THREE.AmbientLight(0xffffff, 0.65));
@@ -497,7 +499,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // 1) CAJA DE REGALO 3D
     const giftGroup = new THREE.Group();
-    giftGroup.position.set(0, -0.25, 0);
+    giftGroup.position.set(0, 0.2, 0);
     const matRosa = new THREE.MeshStandardMaterial({ color: 0xff5e97, roughness: 0.35, metalness: 0.15 });
     const matLazo = new THREE.MeshStandardMaterial({ color: 0xffe08a, roughness: 0.25, metalness: 0.45 });
 
@@ -599,7 +601,7 @@ document.addEventListener("DOMContentLoaded", () => {
         stars.rotation.y = t * 0.03;
         if (giftGroup.visible) {
           giftGroup.rotation.y = Math.sin(t * 0.7) * 0.45 + t * 0.25;
-          giftGroup.position.y = -0.25 + Math.sin(t * 2) * 0.08;
+          giftGroup.position.y = 0.2 + Math.sin(t * 2) * 0.08;
         }
         if (puenteGroup.visible) {
           planetaElla.rotation.y = t * 0.5;
@@ -615,7 +617,17 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     animate();
 
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+
     return {
+      tocaCaja3D(clientX, clientY) {
+        if (!giftGroup.visible) return false;
+        pointer.x = (clientX / window.innerWidth) * 2 - 1;
+        pointer.y = -(clientY / window.innerHeight) * 2 + 1;
+        raycaster.setFromCamera(pointer, camera);
+        return raycaster.intersectObject(giftGroup, true).length > 0;
+      },
       abrirRegalo(cb) {
         if (!reducedMotion && window.gsap) {
           const tl = gsap.timeline({ onComplete: () => { giftGroup.visible = false; cb(); } });
@@ -796,13 +808,17 @@ document.addEventListener("DOMContentLoaded", () => {
     indicePuente = 0;
   }
 
-  regaloHitbox.addEventListener("click", () => {
+  let abriendoRegalo = false;
+  function abrirElRegalo() {
+    if (abriendoRegalo || regaloHitbox.hidden) return;
+    abriendoRegalo = true;
     regaloHitbox.hidden = true;
     pista.hidden = true;
     btnCargar.hidden = true;
     lanzarConfeti(70);
 
     const continuar = () => {
+      abriendoRegalo = false;
       titulo.textContent = "Dos mundos, un solo corazón";
       indiceFoto = 0;
       mostrarTarjeta(indiceFoto);
@@ -813,6 +829,16 @@ document.addEventListener("DOMContentLoaded", () => {
       motor3D.abrirRegalo(continuar);
     } else {
       continuar();
+    }
+  }
+
+  regaloHitbox.addEventListener("click", abrirElRegalo);
+  pista.addEventListener("click", abrirElRegalo);
+  document.addEventListener("click", (e) => {
+    if (!modalFotos.hidden || !regaloHitbox.hidden) return;
+    if (e.target.closest("button") && e.target !== regaloHitbox) return;
+    if (motor3D && motor3D.tocaCaja3D(e.clientX, e.clientY)) {
+      abrirElRegalo();
     }
   });
 
