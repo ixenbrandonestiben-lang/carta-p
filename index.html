@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Un regalo para mi Peque</title>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/tsparticles@2.12.0/tsparticles.bundle.min.js" defer></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
@@ -20,7 +20,7 @@
   }
   body {
     min-height: 100vh;
-    padding: 24px 16px 44px;
+    padding: 24px 16px 40px;
     overflow-x: hidden;
     display: flex;
     flex-direction: column;
@@ -29,14 +29,17 @@
     text-align: center;
     color: var(--texto);
     font-family: Nunito, sans-serif;
-    background: radial-gradient(circle at 50% 35%, #472b78 0%, var(--morado) 40%, var(--noche) 85%);
+    background: radial-gradient(circle at 50% 35%, #472b78 0%, var(--morado) 42%, var(--noche) 88%);
     position: relative;
   }
-  #tsparticles {
+  #escena-3d {
     position: fixed;
     inset: 0;
+    width: 100%;
+    height: 100%;
     z-index: 0;
-    pointer-events: none;
+    display: block;
+    touch-action: pan-y;
   }
   main {
     position: relative;
@@ -46,12 +49,15 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    pointer-events: none;
+  }
+  main button, main .interactivo, main #tarjeta, main #carta-final {
+    pointer-events: auto;
   }
   h1 {
     font: 700 2.45rem/1.12 Caveat, cursive;
-    margin-bottom: 18px;
-    text-shadow: 0 4px 20px rgba(255, 224, 138, 0.35);
-    letter-spacing: 0.3px;
+    margin-bottom: 14px;
+    text-shadow: 0 4px 22px rgba(255, 224, 138, 0.4);
   }
   button {
     font: 700 1rem Nunito, sans-serif;
@@ -62,117 +68,48 @@
   button:active { transform: scale(0.96); }
   [hidden] { display: none !important; }
 
-  /* Caja de regalo 3D realista */
-  .regalo-escena {
-    perspective: 900px;
-    margin-top: 36px;
+  /* Zona transparente sobre el regalo 3D */
+  #regalo-hitbox {
+    width: 230px;
+    height: 230px;
+    margin-top: 12px;
+    background: transparent;
+    border-radius: 24px;
   }
-  #regalo {
-    position: relative;
-    width: 210px;
-    height: 210px;
-    background: none;
-    transform-style: preserve-3d;
-    filter: drop-shadow(0 24px 32px rgba(0, 0, 0, 0.55));
-    animation: flotarSuave 2.4s ease-in-out infinite;
-  }
-  .caja {
-    position: absolute;
-    bottom: 0;
-    left: 5px;
-    width: 200px;
-    height: 142px;
-    border-radius: 6px 6px 14px 14px;
-    background:
-      linear-gradient(180deg, rgba(0,0,0,0.22) 0%, transparent 18%),
-      linear-gradient(90deg,
-        #e85d90 0%, var(--rosa) 22%, #ff93b9 42%,
-        #f7ca59 42%, var(--amarillo) 50%, #f7ca59 58%,
-        #ff93b9 58%, var(--rosa) 78%, #d94d80 100%);
-    box-shadow: inset 0 -10px 20px rgba(0, 0, 0, 0.25);
-  }
-  .tapa {
-    position: absolute;
-    top: 24px;
-    left: -5px;
-    width: 220px;
-    height: 48px;
-    border-radius: 10px;
-    background:
-      linear-gradient(180deg, rgba(255,255,255,0.28) 0%, transparent 45%, rgba(0,0,0,0.16) 100%),
-      linear-gradient(90deg,
-        #eb6596 0%, #ff8ab4 42%,
-        #fae08c 42%, #fff1bd 50%, #fae08c 58%,
-        #ff8ab4 58%, #e05387 100%);
-    box-shadow: 0 10px 18px rgba(0, 0, 0, 0.35);
-    transform-origin: center bottom;
-  }
-  /* Moño realista en CSS */
-  .mono {
-    position: absolute;
-    top: -32px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 96px;
-    height: 42px;
-    pointer-events: none;
-  }
-  .mono-lazo {
-    position: absolute;
-    top: 4px;
-    width: 46px;
-    height: 32px;
-    border-radius: 50% 50% 18% 50%;
-    background: linear-gradient(135deg, #fff3c4, var(--amarillo) 55%, #e5b747);
-    box-shadow: inset 0 -4px 8px rgba(138, 92, 0, 0.25), 0 4px 10px rgba(0, 0, 0, 0.3);
-  }
-  .mono-lazo.izq { left: 2px; transform: rotate(-18deg); }
-  .mono-lazo.der { right: 2px; border-radius: 50% 50% 50% 18%; transform: rotate(18deg); }
-  .mono-nudo {
-    position: absolute;
-    left: 50%;
-    top: 12px;
-    transform: translateX(-50%);
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, #fff6d1, var(--amarillo) 65%, #d4a135);
-    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
-  }
-
   #pista {
-    margin-top: 22px;
+    margin-top: 10px;
     font-size: 1.05rem;
-    opacity: 0.92;
-    letter-spacing: 0.2px;
+    opacity: 0.94;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
   }
 
   /* Botones */
   .btn-principal {
-    margin-top: 22px;
+    margin-top: 20px;
     padding: 13px 30px;
     border-radius: 30px;
     background: linear-gradient(135deg, #fff0b3, var(--amarillo));
     color: var(--morado);
-    box-shadow: 0 8px 24px rgba(255, 224, 138, 0.4);
+    box-shadow: 0 8px 24px rgba(255, 224, 138, 0.42);
   }
   .btn-principal:hover {
-    box-shadow: 0 10px 28px rgba(255, 224, 138, 0.55);
+    box-shadow: 0 10px 30px rgba(255, 224, 138, 0.6);
     transform: translateY(-1px);
   }
   .btn-secundario {
-    margin-top: 16px;
+    margin-top: 14px;
     padding: 9px 18px;
     border-radius: 24px;
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.12);
     color: var(--texto);
-    border: 1px solid rgba(255, 255, 255, 0.24);
-    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(8px);
     font-size: 0.9rem;
   }
-  .btn-secundario:hover { background: rgba(255, 255, 255, 0.18); }
+  .btn-secundario:hover { background: rgba(255, 255, 255, 0.2); }
 
-  /* Tarjeta Polaroid realista */
+  /* Tarjeta Polaroid */
+  .polaroid-stage { perspective: 1000px; }
   #tarjeta {
     background: linear-gradient(180deg, #ffffff 0%, #fcf8fb 100%);
     color: var(--morado);
@@ -181,21 +118,20 @@
     width: fit-content;
     max-width: min(330px, 92vw);
     box-shadow:
-      0 20px 45px rgba(0, 0, 0, 0.5),
-      0 0 42px var(--c, var(--rosa));
-    border: 1px solid rgba(255, 255, 255, 0.9);
+      0 22px 50px rgba(0, 0, 0, 0.55),
+      0 0 44px var(--c, var(--rosa));
+    border: 1px solid rgba(255, 255, 255, 0.92);
     transform-style: preserve-3d;
   }
   #tarjeta img {
     display: block;
     max-width: 100%;
-    max-height: 48vh;
+    max-height: 46vh;
     margin: auto;
     border-radius: 5px;
     object-fit: contain;
     image-orientation: from-image;
     background: #efe8f4;
-    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
   }
   #tarjeta h2 {
     font: 700 1.7rem Caveat, cursive;
@@ -207,79 +143,31 @@
     font-size: 0.98rem;
   }
 
-  /* Escena Puente de Luz */
+  /* Escena Puente de Luz (los planetas y corazón viven en 3D arriba) */
   #puente-escena {
     width: 100%;
     max-width: 390px;
-    margin-top: 6px;
+    margin-top: 175px;
   }
-  .mundos-wrap {
-    position: relative;
-    height: 150px;
+  .paises-badges {
     display: flex;
-    align-items: center;
     justify-content: space-between;
-    padding: 0 16px;
-    margin: 10px 0 20px;
-  }
-  .mundo {
-    position: relative;
-    z-index: 2;
-    width: 78px;
-    height: 78px;
-    border-radius: 50%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.8rem;
-    box-shadow: inset -6px -8px 16px rgba(0, 0, 0, 0.25);
-  }
-  .mundo span {
-    font-size: 0.72rem;
+    padding: 0 22px;
+    margin-bottom: 10px;
+    font-size: 0.85rem;
     font-weight: 700;
-    margin-top: 2px;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
   }
-  .mundo-ella {
-    background: radial-gradient(circle at 30% 28%, #ffd1e2, var(--rosa) 65%, #c74172);
-    box-shadow: 0 0 34px rgba(255, 122, 168, 0.8), inset -6px -8px 16px rgba(0, 0, 0, 0.25);
-  }
-  .mundo-el {
-    background: radial-gradient(circle at 30% 28%, #d4f0ff, var(--celeste) 65%, #2f89c5);
-    box-shadow: 0 0 34px rgba(110, 200, 255, 0.8), inset -6px -8px 16px rgba(0, 0, 0, 0.25);
-  }
-  .puente-linea {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    height: 7px;
-    width: 0%;
-    max-width: 68%;
-    border-radius: 999px;
-    background: linear-gradient(90deg, var(--rosa), #fff5cc, var(--amarillo), var(--celeste));
-    box-shadow: 0 0 22px var(--amarillo), 0 0 8px #fff;
-    z-index: 1;
-  }
-  .corazon-union {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%) scale(0);
-    opacity: 0;
-    font-size: 3.6rem;
-    filter: drop-shadow(0 0 26px rgba(255, 122, 168, 0.95));
-    z-index: 3;
-  }
+  .badge-ella { color: #ffb6d0; }
+  .badge-el { color: #a7deff; }
   .frase-puente-card {
-    background: rgba(255, 255, 255, 0.09);
-    border: 1px solid rgba(255, 224, 138, 0.32);
+    background: rgba(20, 15, 51, 0.65);
+    border: 1px solid rgba(255, 224, 138, 0.35);
     border-radius: 18px;
-    padding: 20px 18px;
-    backdrop-filter: blur(10px);
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.32);
-    min-height: 126px;
+    padding: 18px 18px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
+    min-height: 120px;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -294,19 +182,20 @@
     line-height: 1.55;
   }
 
-  /* Carta final tipo papel cálido */
+  /* Carta final */
   #carta-final {
     width: 100%;
     max-width: 390px;
-    background: linear-gradient(180deg, #fffdf9 0%, #fff6ee 100%);
+    margin-top: 120px;
+    background: linear-gradient(180deg, rgba(255, 253, 249, 0.96) 0%, rgba(255, 246, 238, 0.96) 100%);
     color: var(--morado);
     border-radius: 16px;
-    padding: 28px 22px;
+    padding: 26px 22px;
     text-align: left;
-    border: 1px solid rgba(255, 224, 138, 0.7);
+    border: 1px solid rgba(255, 224, 138, 0.75);
     box-shadow:
-      0 22px 50px rgba(0, 0, 0, 0.45),
-      0 0 42px rgba(255, 224, 138, 0.4);
+      0 22px 50px rgba(0, 0, 0, 0.5),
+      0 0 42px rgba(255, 224, 138, 0.42);
   }
   #carta-final h2 {
     font: 700 2.05rem Caveat, cursive;
@@ -314,9 +203,9 @@
     margin-bottom: 12px;
   }
   #carta-final p {
-    font-size: 0.98rem;
-    line-height: 1.65;
-    margin-bottom: 12px;
+    font-size: 0.96rem;
+    line-height: 1.62;
+    margin-bottom: 11px;
   }
   #carta-final .firma {
     font: 700 1.45rem Caveat, cursive;
@@ -424,58 +313,43 @@
     margin-bottom: 8px;
   }
 
-  @keyframes flotarSuave {
-    0%, 100% { transform: translateY(0) scale(1); }
-    50% { transform: translateY(-6px) scale(1.03); }
-  }
   @media (prefers-reduced-motion: reduce) {
     * { animation: none !important; transition: none !important; }
   }
 </style>
 </head>
 <body>
-  <div id="tsparticles" aria-hidden="true"></div>
+  <canvas id="escena-3d" aria-hidden="true"></canvas>
 
   <main>
     <h1 id="titulo">Peque, tengo algo para ti</h1>
 
-    <!-- Pantalla 1: Caja de regalo -->
-    <div id="regalo-escena" class="regalo-escena">
-      <button id="regalo" aria-label="Abrir el regalo">
-        <span class="caja"></span>
-        <span class="tapa">
-          <span class="mono" aria-hidden="true">
-            <span class="mono-lazo izq"></span>
-            <span class="mono-lazo der"></span>
-            <span class="mono-nudo"></span>
-          </span>
-        </span>
-      </button>
-    </div>
-    <p id="pista">Toca el regalo 🎁</p>
+    <!-- Pantalla 1: Hitbox sobre la caja 3D -->
+    <button id="regalo-hitbox" aria-label="Abrir el regalo"></button>
+    <p id="pista">Toca el regalo 3D 🎁</p>
     <button id="btn-cargar" class="btn-secundario" type="button">Cargar nuestras fotos 📷</button>
 
     <!-- Pantalla 2: Tarjeta Polaroid -->
-    <div id="tarjeta" hidden aria-live="polite">
-      <img alt="">
-      <h2></h2>
-      <p></p>
+    <div class="polaroid-stage">
+      <div id="tarjeta" hidden aria-live="polite">
+        <img alt="">
+        <h2></h2>
+        <p></p>
+      </div>
     </div>
     <button id="sig" class="btn-principal" hidden type="button">Sacar otra foto</button>
 
-    <!-- Pantalla 3: Puente de luz -->
+    <!-- Pantalla 3: Puente de luz 3D -->
     <section id="puente-escena" hidden aria-live="polite">
-      <div id="mundos-wrap" class="mundos-wrap">
-        <div id="mundo-ella" class="mundo mundo-ella" aria-label="México">🇲🇽<span>Peque</span></div>
-        <div id="puente-linea" class="puente-linea"></div>
-        <div id="corazon-union" class="corazon-union" aria-hidden="true">❤️</div>
-        <div id="mundo-el" class="mundo mundo-el" aria-label="Guatemala">🇬🇹<span>Yo</span></div>
+      <div id="paises-badges" class="paises-badges">
+        <span class="badge-ella">🇲🇽 Peque</span>
+        <span class="badge-el">🇬🇹 Yo</span>
       </div>
       <div class="frase-puente-card">
         <div id="puente-etiqueta" class="frase-puente-etiqueta"></div>
         <p id="puente-texto" class="frase-puente-texto"></p>
       </div>
-      <button id="btn-puente" class="btn-principal" type="button">Acercar nuestros mundos ✨</button>
+      <button id="btn-puente" class="btn-principal interactivo" type="button">Acercar nuestros mundos ✨</button>
     </section>
 
     <!-- Pantalla 4: Carta final -->
@@ -523,20 +397,6 @@
 document.addEventListener("DOMContentLoaded", () => {
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // Fondo estrellado con tsParticles
-  if (!reducedMotion && window.tsParticles) {
-    tsParticles.load("tsparticles", {
-      particles: {
-        number: { value: 48, density: { enable: true, area: 800 } },
-        color: { value: ["#ffe08a", "#ff7aa8", "#6ec8ff", "#ffffff"] },
-        opacity: { value: { min: 0.15, max: 0.75 }, animation: { enable: true, speed: 0.8 } },
-        size: { value: { min: 1, max: 3 } },
-        move: { enable: true, speed: 0.35, direction: "none", random: true, outModes: "out" }
-      },
-      detectRetina: true
-    });
-  }
-
   const TARJETAS_CONFIG = [
     { key: "peque1", rol: "ella", titulo: "Mi Peque 🇲🇽", color: "#ff7aa8", ruta: "fotos/peque1.jpg", frase: "Gracias por quedarte, incluso cuando la distancia pesa." },
     { key: "yo1",    rol: "el",   titulo: "Yo 🇬🇹",       color: "#6ec8ff", ruta: "fotos/yo1.jpg",    frase: "Desde aquí te pienso todos los días." },
@@ -557,11 +417,10 @@ document.addEventListener("DOMContentLoaded", () => {
   let rolActual = "ella";
   let indiceFoto = 0;
   let indicePuente = 0;
+  let modo3D = "regalo"; // "regalo" | "fotos" | "puente" | "carta"
 
   const titulo = document.getElementById("titulo");
-  const regaloEscena = document.getElementById("regalo-escena");
-  const regalo = document.getElementById("regalo");
-  const tapa = regalo.querySelector(".tapa");
+  const regaloHitbox = document.getElementById("regalo-hitbox");
   const pista = document.getElementById("pista");
   const btnCargar = document.getElementById("btn-cargar");
   const tarjeta = document.getElementById("tarjeta");
@@ -571,10 +430,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const btnSig = document.getElementById("sig");
 
   const puenteEscena = document.getElementById("puente-escena");
-  const mundoElla = document.getElementById("mundo-ella");
-  const mundoEl = document.getElementById("mundo-el");
-  const puenteLinea = document.getElementById("puente-linea");
-  const corazonUnion = document.getElementById("corazon-union");
+  const paisesBadges = document.getElementById("paises-badges");
   const puenteEtiqueta = document.getElementById("puente-etiqueta");
   const puenteTexto = document.getElementById("puente-texto");
   const btnPuente = document.getElementById("btn-puente");
@@ -590,6 +446,238 @@ document.addEventListener("DOMContentLoaded", () => {
   const slotsGrid = document.getElementById("slots-grid");
   const estadoGuardado = document.getElementById("estado-guardado");
 
+  // ================= ESCENA THREE.JS 3D =================
+  const motor3D = (() => {
+    if (!window.THREE) return null;
+    const canvas = document.getElementById("escena-3d");
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 0.4, 7.2);
+
+    // Iluminación realista
+    scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+    const luzCalida = new THREE.PointLight(0xffe08a, 1.8, 25);
+    luzCalida.position.set(4, 5, 5);
+    scene.add(luzCalida);
+
+    const luzRosa = new THREE.PointLight(0xff7aa8, 1.2, 20);
+    luzRosa.position.set(-4, -2, 4);
+    scene.add(luzRosa);
+
+    const luzCeleste = new THREE.PointLight(0x6ec8ff, 1.1, 20);
+    luzCeleste.position.set(4, -2, 4);
+    scene.add(luzCeleste);
+
+    // Estrellas 3D
+    const starCount = 260;
+    const starGeo = new THREE.BufferGeometry();
+    const starPos = new Float32Array(starCount * 3);
+    const starColors = new Float32Array(starCount * 3);
+    const palette = [new THREE.Color(0xffe08a), new THREE.Color(0xff7aa8), new THREE.Color(0x6ec8ff), new THREE.Color(0xffffff)];
+    for (let i = 0; i < starCount; i++) {
+      starPos[i * 3] = (Math.random() - 0.5) * 24;
+      starPos[i * 3 + 1] = (Math.random() - 0.5) * 20;
+      starPos[i * 3 + 2] = (Math.random() - 0.5) * 14 - 4;
+      const c = palette[i % palette.length];
+      starColors[i * 3] = c.r;
+      starColors[i * 3 + 1] = c.g;
+      starColors[i * 3 + 2] = c.b;
+    }
+    starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+    starGeo.setAttribute("color", new THREE.BufferAttribute(starColors, 3));
+    const stars = new THREE.Points(
+      starGeo,
+      new THREE.PointsMaterial({ size: 0.09, vertexColors: true, transparent: true, opacity: 0.85 })
+    );
+    scene.add(stars);
+
+    // 1) CAJA DE REGALO 3D
+    const giftGroup = new THREE.Group();
+    giftGroup.position.set(0, -0.25, 0);
+    const matRosa = new THREE.MeshStandardMaterial({ color: 0xff5e97, roughness: 0.35, metalness: 0.15 });
+    const matLazo = new THREE.MeshStandardMaterial({ color: 0xffe08a, roughness: 0.25, metalness: 0.45 });
+
+    const caja = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.3, 1.7), matRosa);
+    giftGroup.add(caja);
+    // Cintas de la caja
+    giftGroup.add(new THREE.Mesh(new THREE.BoxGeometry(1.73, 1.32, 0.32), matLazo));
+    giftGroup.add(new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.32, 1.73), matLazo));
+
+    // Tapa 3D + Moño
+    const lidGroup = new THREE.Group();
+    lidGroup.position.set(0, 0.78, 0);
+    const tapaMesh = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.32, 1.86), matRosa);
+    lidGroup.add(tapaMesh);
+    lidGroup.add(new THREE.Mesh(new THREE.BoxGeometry(1.89, 0.34, 0.34), matLazo));
+    lidGroup.add(new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.34, 1.89), matLazo));
+
+    const bow1 = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.09, 14, 28), matLazo);
+    bow1.position.set(-0.24, 0.32, 0);
+    bow1.rotation.set(0.4, 0.3, 0.5);
+    const bow2 = bow1.clone();
+    bow2.position.set(0.24, 0.32, 0);
+    bow2.rotation.set(0.4, -0.3, -0.5);
+    const nudo = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 16), matLazo);
+    nudo.position.set(0, 0.25, 0);
+    lidGroup.add(bow1, bow2, nudo);
+
+    giftGroup.add(lidGroup);
+    scene.add(giftGroup);
+
+    // 2) MUNDOS 3D + PUENTE DE LUZ + CORAZÓN 3D
+    const puenteGroup = new THREE.Group();
+    puenteGroup.visible = false;
+    puenteGroup.position.set(0, 0.85, 0);
+
+    const planetaElla = new THREE.Mesh(
+      new THREE.SphereGeometry(0.58, 32, 32),
+      new THREE.MeshStandardMaterial({ color: 0xff7aa8, emissive: 0xff3d84, emissiveIntensity: 0.45, roughness: 0.3 })
+    );
+    planetaElla.position.set(-1.7, 0, 0);
+
+    const planetaEl = new THREE.Mesh(
+      new THREE.SphereGeometry(0.58, 32, 32),
+      new THREE.MeshStandardMaterial({ color: 0x6ec8ff, emissive: 0x269eff, emissiveIntensity: 0.45, roughness: 0.3 })
+    );
+    planetaEl.position.set(1.7, 0, 0);
+
+    // Puente curvo luminoso
+    let puenteMesh = null;
+    function rebuildBridge(xDist, progreso) {
+      if (puenteMesh) {
+        puenteGroup.remove(puenteMesh);
+        puenteMesh.geometry.dispose();
+      }
+      const curve = new THREE.QuadraticBezierCurve3(
+        new THREE.Vector3(-xDist, 0, 0),
+        new THREE.Vector3(0, 0.65 * progreso, 0.35),
+        new THREE.Vector3(xDist, 0, 0)
+      );
+      const tubeGeo = new THREE.TubeGeometry(curve, 36, 0.045 + progreso * 0.03, 12, false);
+      const tubeMat = new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.45 + progreso * 0.55 });
+      puenteMesh = new THREE.Mesh(tubeGeo, tubeMat);
+      puenteGroup.add(puenteMesh);
+    }
+
+    // Corazón 3D extruido
+    const heartShape = new THREE.Shape();
+    heartShape.moveTo(0, 0.25);
+    heartShape.bezierCurveTo(0, 0.25, -0.1, 0.7, -0.55, 0.7);
+    heartShape.bezierCurveTo(-1.15, 0.7, -1.15, -0.05, -1.15, -0.05);
+    heartShape.bezierCurveTo(-1.15, -0.55, -0.6, -0.95, 0, -1.35);
+    heartShape.bezierCurveTo(0.6, -0.95, 1.15, -0.55, 1.15, -0.05);
+    heartShape.bezierCurveTo(1.15, -0.05, 1.15, 0.7, 0.55, 0.7);
+    heartShape.bezierCurveTo(0.15, 0.7, 0, 0.25, 0, 0.25);
+
+    const heartGeo = new THREE.ExtrudeGeometry(heartShape, { depth: 0.38, bevelEnabled: true, bevelSegments: 4, steps: 1, bevelSize: 0.08, bevelThickness: 0.08 });
+    heartGeo.center();
+    const corazon3D = new THREE.Mesh(
+      heartGeo,
+      new THREE.MeshStandardMaterial({ color: 0xff5a93, emissive: 0xd9266a, emissiveIntensity: 0.5, roughness: 0.2, metalness: 0.25 })
+    );
+    corazon3D.scale.set(0.001, 0.001, 0.001);
+    corazon3D.visible = false;
+
+    puenteGroup.add(planetaElla, planetaEl, corazon3D);
+    scene.add(puenteGroup);
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      if (!reducedMotion) {
+        stars.rotation.y = t * 0.03;
+        if (giftGroup.visible) {
+          giftGroup.rotation.y = Math.sin(t * 0.7) * 0.45 + t * 0.25;
+          giftGroup.position.y = -0.25 + Math.sin(t * 2) * 0.08;
+        }
+        if (puenteGroup.visible) {
+          planetaElla.rotation.y = t * 0.5;
+          planetaEl.rotation.y = -t * 0.5;
+          if (corazon3D.visible) {
+            corazon3D.rotation.y = Math.sin(t * 0.9) * 0.4;
+            const pulse = 0.78 + Math.sin(t * 3.5) * 0.04;
+            corazon3D.scale.set(pulse, pulse, pulse);
+          }
+        }
+      }
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    return {
+      abrirRegalo(cb) {
+        if (!reducedMotion && window.gsap) {
+          const tl = gsap.timeline({ onComplete: () => { giftGroup.visible = false; cb(); } });
+          tl.to(giftGroup.scale, { x: 1.08, y: 0.94, z: 1.08, duration: 0.14 })
+            .to(giftGroup.scale, { x: 1, y: 1, z: 1, duration: 0.14 })
+            .to(lidGroup.position, { y: 3.4, x: 1.2, duration: 0.75, ease: "power3.out" }, "-=0.05")
+            .to(lidGroup.rotation, { z: -0.9, x: 0.5, duration: 0.75 }, "<")
+            .to(giftGroup.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.3 }, "-=0.25");
+        } else {
+          giftGroup.visible = false;
+          cb();
+        }
+      },
+      mostrarPuentePaso(step) {
+        puenteGroup.visible = true;
+        const dists = [1.55, 1.05, 0.2];
+        const x = dists[step];
+        rebuildBridge(x, (step + 1) / 3);
+        if (!reducedMotion && window.gsap) {
+          gsap.to(planetaElla.position, { x: -x, duration: 0.8, ease: "power2.out" });
+          gsap.to(planetaEl.position, { x: x, duration: 0.8, ease: "power2.out" });
+        } else {
+          planetaElla.position.x = -x;
+          planetaEl.position.x = x;
+        }
+        if (step === 2) {
+          corazon3D.visible = true;
+          if (!reducedMotion && window.gsap) {
+            gsap.to([planetaElla.scale, planetaEl.scale], { x: 0.01, y: 0.01, z: 0.01, duration: 0.65, delay: 0.25 });
+            gsap.fromTo(corazon3D.scale, { x: 0.01, y: 0.01, z: 0.01 }, { x: 0.78, y: 0.78, z: 0.78, duration: 0.9, delay: 0.35, ease: "elastic.out(1, 0.5)" });
+          } else {
+            corazon3D.scale.set(0.78, 0.78, 0.78);
+          }
+        }
+      },
+      modoCarta() {
+        puenteGroup.position.y = 1.6;
+      },
+      reset() {
+        if (window.gsap) gsap.killTweensOf([giftGroup.scale, lidGroup.position, lidGroup.rotation, planetaElla.position, planetaEl.position, planetaElla.scale, planetaEl.scale, corazon3D.scale]);
+        giftGroup.visible = true;
+        giftGroup.scale.set(1, 1, 1);
+        lidGroup.position.set(0, 0.78, 0);
+        lidGroup.rotation.set(0, 0, 0);
+        puenteGroup.visible = false;
+        puenteGroup.position.set(0, 0.85, 0);
+        planetaElla.position.set(-1.7, 0, 0);
+        planetaEl.position.set(1.7, 0, 0);
+        planetaElla.scale.set(1, 1, 1);
+        planetaEl.scale.set(1, 1, 1);
+        corazon3D.visible = false;
+        corazon3D.scale.set(0.001, 0.001, 0.001);
+        if (puenteMesh) {
+          puenteGroup.remove(puenteMesh);
+          puenteMesh.geometry.dispose();
+          puenteMesh = null;
+        }
+      }
+    };
+  })();
+
+  // ================= FLUJO DE LA EXPERIENCIA =================
   function loadInitialFotos() {
     if (window.EMBEDDED_FOTOS) return { ...window.EMBEDDED_FOTOS };
     try {
@@ -617,12 +705,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function lanzarConfeti(cantidad = 45, colores = ["#ff7aa8", "#6ec8ff", "#ffe08a", "#ffffff"]) {
     if (reducedMotion || !window.confetti) return;
-    confetti({
-      particleCount: cantidad,
-      spread: 75,
-      origin: { y: 0.65 },
-      colors: colores
-    });
+    confetti({ particleCount: cantidad, spread: 75, origin: { y: 0.6 }, colors });
   }
 
   function mostrarTarjeta(idx) {
@@ -642,8 +725,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!reducedMotion && window.gsap) {
       gsap.fromTo(tarjeta,
-        { y: 120, scale: 0.45, rotation: idx % 2 === 0 ? -10 : 10, opacity: 0 },
-        { y: 0, scale: 1, rotation: idx % 2 === 0 ? -1.2 : 1.2, opacity: 1, duration: 0.75, ease: "back.out(1.4)" }
+        { y: 110, scale: 0.45, rotationY: idx % 2 === 0 ? -24 : 24, opacity: 0 },
+        { y: 0, scale: 1, rotationY: 0, rotation: idx % 2 === 0 ? -1.2 : 1.2, opacity: 1, duration: 0.75, ease: "back.out(1.4)" }
       );
     }
 
@@ -660,11 +743,8 @@ document.addEventListener("DOMContentLoaded", () => {
     btnSig.hidden = true;
     titulo.textContent = "Dos mundos que se unen";
     puenteEscena.hidden = false;
+    paisesBadges.hidden = false;
     indicePuente = 0;
-
-    if (!reducedMotion && window.gsap) {
-      gsap.fromTo(puenteEscena, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6 });
-    }
     actualizarPuente(0);
   }
 
@@ -672,25 +752,15 @@ document.addEventListener("DOMContentLoaded", () => {
     const data = FRASES_PUENTE[step];
     puenteEtiqueta.textContent = data.etiqueta;
     puenteTexto.textContent = data.texto;
+    if (motor3D) motor3D.mostrarPuentePaso(step);
 
-    const anchos = ["28%", "56%", "68%"];
     if (!reducedMotion && window.gsap) {
-      gsap.to(puenteLinea, { width: anchos[step], duration: 0.85, ease: "power2.out" });
       gsap.fromTo(".frase-puente-card", { scale: 0.96, opacity: 0.7 }, { scale: 1, opacity: 1, duration: 0.45 });
-    } else {
-      puenteLinea.style.width = anchos[step];
     }
 
     if (step === 2) {
-      lanzarConfeti(85, ["#ff7aa8", "#ffe08a", "#6ec8ff"]);
-      if (!reducedMotion && window.gsap) {
-        gsap.to(mundoElla, { x: 76, scale: 0.7, opacity: 0.2, duration: 0.9, ease: "power3.inOut" });
-        gsap.to(mundoEl, { x: -76, scale: 0.7, opacity: 0.2, duration: 0.9, ease: "power3.inOut" });
-        gsap.to(corazonUnion, { scale: 1.15, opacity: 1, duration: 0.8, delay: 0.35, ease: "elastic.out(1, 0.5)" });
-      } else {
-        corazonUnion.style.opacity = "1";
-        corazonUnion.style.transform = "translate(-50%, -50%) scale(1.1)";
-      }
+      lanzarConfeti(90, ["#ff7aa8", "#ffe08a", "#6ec8ff"]);
+      paisesBadges.hidden = true;
       btnPuente.textContent = "Leer mi carta 💌";
     } else {
       btnPuente.textContent = "Seguir acercándonos ✨";
@@ -702,6 +772,7 @@ document.addEventListener("DOMContentLoaded", () => {
     titulo.textContent = "Para ti, siempre";
     cartaFinal.hidden = false;
     btnReiniciar.hidden = false;
+    if (motor3D) motor3D.modoCarta();
     lanzarConfeti(60, ["#ffe08a", "#ff7aa8", "#ffffff"]);
 
     if (!reducedMotion && window.gsap) {
@@ -715,42 +786,33 @@ document.addEventListener("DOMContentLoaded", () => {
     puenteEscena.hidden = true;
     tarjeta.hidden = true;
     btnSig.hidden = true;
-
-    if (window.gsap) {
-      gsap.set([regalo, tapa, mundoElla, mundoEl, corazonUnion, puenteLinea], { clearProps: "all" });
-    }
-    puenteLinea.style.width = "0%";
-    corazonUnion.style.opacity = "0";
+    if (motor3D) motor3D.reset();
 
     titulo.textContent = "Peque, tengo algo para ti";
-    regaloEscena.hidden = false;
+    regaloHitbox.hidden = false;
     pista.hidden = false;
     btnCargar.hidden = !!window.EMBEDDED_FOTOS;
     indiceFoto = 0;
     indicePuente = 0;
   }
 
-  // Abrir regalo con física realista GSAP + confeti
-  regalo.addEventListener("click", () => {
+  regaloHitbox.addEventListener("click", () => {
+    regaloHitbox.hidden = true;
     pista.hidden = true;
     btnCargar.hidden = true;
-    lanzarConfeti(65);
+    lanzarConfeti(70);
 
-    const completarApertura = () => {
-      regaloEscena.hidden = true;
+    const continuar = () => {
       titulo.textContent = "Dos mundos, un solo corazón";
       indiceFoto = 0;
       mostrarTarjeta(indiceFoto);
       btnSig.hidden = false;
     };
 
-    if (!reducedMotion && window.gsap) {
-      const tl = gsap.timeline({ onComplete: completarApertura });
-      tl.to(regalo, { scale: 1.06, duration: 0.15, ease: "power1.out" })
-        .to(tapa, { y: -190, x: 95, rotation: 38, opacity: 0, duration: 0.72, ease: "power3.out" })
-        .to(regalo, { scale: 0.85, opacity: 0, duration: 0.25 }, "-=0.2");
+    if (motor3D) {
+      motor3D.abrirRegalo(continuar);
     } else {
-      completarApertura();
+      continuar();
     }
   });
 
