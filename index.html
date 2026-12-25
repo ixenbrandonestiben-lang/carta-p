@@ -84,6 +84,17 @@
     cursor: pointer;
     pointer-events: auto;
   }
+  #cuenta-regresiva {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font: 700 5rem/1 Caveat, cursive;
+    color: var(--amarillo);
+    text-shadow: 0 0 28px rgba(255, 224, 138, 0.9), 0 4px 18px rgba(0, 0, 0, 0.65);
+    pointer-events: none;
+    z-index: 5;
+  }
 
   /* Botones */
   .btn-principal {
@@ -328,6 +339,7 @@
 
     <!-- Pantalla 1: Hitbox sobre la caja 3D -->
     <button id="regalo-hitbox" aria-label="Abrir el regalo"></button>
+    <div id="cuenta-regresiva" hidden aria-live="polite">3</div>
     <p id="pista">Toca el regalo 3D 🎁</p>
     <button id="btn-cargar" class="btn-secundario" type="button">Cargar nuestras fotos 📷</button>
 
@@ -423,6 +435,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const titulo = document.getElementById("titulo");
   const regaloHitbox = document.getElementById("regalo-hitbox");
+  const cuentaRegresiva = document.getElementById("cuenta-regresiva");
   const pista = document.getElementById("pista");
   const btnCargar = document.getElementById("btn-cargar");
   const tarjeta = document.getElementById("tarjeta");
@@ -628,6 +641,11 @@ document.addEventListener("DOMContentLoaded", () => {
         raycaster.setFromCamera(pointer, camera);
         return raycaster.intersectObject(giftGroup, true).length > 0;
       },
+      pulsoCaja() {
+        if (!reducedMotion && window.gsap && giftGroup.visible) {
+          gsap.fromTo(giftGroup.scale, { x: 1.12, y: 0.92, z: 1.12 }, { x: 1, y: 1, z: 1, duration: 0.35, ease: "elastic.out(1, 0.5)" });
+        }
+      },
       abrirRegalo(cb) {
         if (!reducedMotion && window.gsap) {
           const tl = gsap.timeline({ onComplete: () => { giftGroup.visible = false; cb(); } });
@@ -792,7 +810,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  let cuentaTimer = null;
   function reiniciarTodo() {
+    if (cuentaTimer) { clearInterval(cuentaTimer); cuentaTimer = null; }
+    abriendoRegalo = false;
+    cuentaRegresiva.hidden = true;
     cartaFinal.hidden = true;
     btnReiniciar.hidden = true;
     puenteEscena.hidden = true;
@@ -815,21 +837,48 @@ document.addEventListener("DOMContentLoaded", () => {
     regaloHitbox.hidden = true;
     pista.hidden = true;
     btnCargar.hidden = true;
-    lanzarConfeti(70);
 
-    const continuar = () => {
-      abriendoRegalo = false;
-      titulo.textContent = "Dos mundos, un solo corazón";
-      indiceFoto = 0;
-      mostrarTarjeta(indiceFoto);
-      btnSig.hidden = false;
+    let paso = 3;
+    const mostrarNumero = (n) => {
+      cuentaRegresiva.hidden = false;
+      cuentaRegresiva.textContent = String(n);
+      if (motor3D) motor3D.pulsoCaja();
+      if (!reducedMotion && window.gsap) {
+        gsap.fromTo(cuentaRegresiva,
+          { scale: 1.6, opacity: 0 },
+          { scale: 1, opacity: 1, duration: 0.38, ease: "back.out(1.7)" }
+        );
+      }
     };
 
-    if (motor3D) {
-      motor3D.abrirRegalo(continuar);
-    } else {
-      continuar();
-    }
+    const ejecutarApertura = () => {
+      cuentaRegresiva.hidden = true;
+      lanzarConfeti(75);
+      const continuar = () => {
+        abriendoRegalo = false;
+        titulo.textContent = "Dos mundos, un solo corazón";
+        indiceFoto = 0;
+        mostrarTarjeta(indiceFoto);
+        btnSig.hidden = false;
+      };
+      if (motor3D) {
+        motor3D.abrirRegalo(continuar);
+      } else {
+        continuar();
+      }
+    };
+
+    mostrarNumero(paso);
+    cuentaTimer = setInterval(() => {
+      paso--;
+      if (paso >= 0) {
+        mostrarNumero(paso);
+      } else {
+        clearInterval(cuentaTimer);
+        cuentaTimer = null;
+        ejecutarApertura();
+      }
+    }, 750);
   }
 
   regaloHitbox.addEventListener("click", abrirElRegalo);
