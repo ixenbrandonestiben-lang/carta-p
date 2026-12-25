@@ -1,0 +1,5 @@
+# Proteger identidades: nunca subir fotos personales ni versiones con base64 incrustado
+fotos/*
+!fotos/.gitkeep
+prueba.html
+.DS_Store
