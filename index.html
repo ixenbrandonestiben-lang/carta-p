@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Un regalo para mi Peque</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --rosa: #ff7aa8;
+    --celeste: #6ec8ff;
+    --amarillo: #ffe08a;
+    --morado: #3b2463;
+    --noche: #140f33;
+    --texto: #fff4f7;
+  }
+  body {
+    min-height: 100vh;
+    padding: 24px 16px 40px;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: var(--texto);
+    font-family: Nunito, sans-serif;
+    background: radial-gradient(circle at center, var(--morado), var(--noche) 75%);
+  }
+  h1 {
+    font: 700 2.3rem/1.15 Caveat, cursive;
+    margin-bottom: 18px;
+    text-shadow: 0 2px 14px rgba(255, 224, 138, 0.25);
+  }
+  button {
+    font: 700 1rem Nunito, sans-serif;
+    border: 0;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+  }
+  button:active { transform: scale(0.97); }
+  [hidden] { display: none !important; }
+
+  /* Caja de regalo */
+  #regalo {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    margin-top: 52px;
+    background: none;
+    animation: latir 1.6s ease-in-out infinite;
+  }
+  .caja, .tapa {
+    position: absolute;
+    left: 0;
+    background: linear-gradient(90deg, var(--rosa) 43%, var(--amarillo) 43% 57%, var(--rosa) 57%);
+  }
+  .caja {
+    bottom: 0;
+    width: 200px;
+    height: 140px;
+    border-radius: 0 0 12px 12px;
+    box-shadow: 0 14px 35px rgba(0, 0, 0, 0.45);
+  }
+  .tapa {
+    top: 20px;
+    left: -10px;
+    width: 220px;
+    height: 46px;
+    border-radius: 8px;
+    filter: brightness(1.12);
+    transition: transform 0.8s ease, opacity 0.8s ease;
+  }
+  .tapa::before {
+    content: "🎀";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -52px;
+    font-size: 56px;
+  }
+  .abierto .tapa {
+    transform: translate(90px, -180px) rotate(40deg);
+    opacity: 0;
+  }
+  #pista {
+    margin-top: 24px;
+    font-size: 1.05rem;
+    opacity: 0.92;
+  }
+
+  /* Botón principal */
+  .btn-principal {
+    margin-top: 20px;
+    padding: 12px 28px;
+    border-radius: 30px;
+    background: var(--amarillo);
+    color: var(--morado);
+    box-shadow: 0 6px 20px rgba(255, 224, 138, 0.35);
+  }
+  .btn-secundario {
+    margin-top: 16px;
+    padding: 9px 18px;
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--texto);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    font-size: 0.9rem;
+  }
+  .btn-secundario:hover {
+    background: rgba(255, 255, 255, 0.18);
+  }
+
+  /* Tarjeta Polaroid */
+  #tarjeta {
+    background: #fff;
+    color: var(--morado);
+    padding: 12px 12px 16px;
+    border-radius: 10px;
+    width: fit-content;
+    max-width: min(320px, 92vw);
+    box-shadow: 0 0 40px var(--c, var(--rosa));
+    transition: box-shadow 0.5s ease;
+  }
+  #tarjeta img {
+    display: block;
+    max-width: 100%;
+    max-height: 48vh;
+    margin: auto;
+    border-radius: 6px;
+    object-fit: contain;
+    image-orientation: from-image;
+    background: #f5eef8;
+  }
+  #tarjeta h2 {
+    font: 700 1.65rem Caveat, cursive;
+    margin-top: 10px;
+  }
+  #tarjeta p {
+    line-height: 1.45;
+    margin-top: 4px;
+    font-size: 0.98rem;
+  }
+  .salir {
+    animation: salir 0.8s cubic-bezier(0.2, 1.4, 0.4, 1);
+  }
+
+  /* Escena Puente de Luz */
+  #puente-escena {
+    width: 100%;
+    max-width: 380px;
+    margin-top: 8px;
+    animation: aparecer 0.7s ease;
+  }
+  .mundos-wrap {
+    position: relative;
+    height: 140px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    margin: 12px 0 20px;
+  }
+  .mundo {
+    position: relative;
+    z-index: 2;
+    width: 74px;
+    height: 74px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.7rem;
+    transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+  }
+  .mundo span {
+    font-size: 0.72rem;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+  .mundo-ella {
+    background: radial-gradient(circle at 30% 30%, #ffb3cd, var(--rosa));
+    box-shadow: 0 0 28px rgba(255, 122, 168, 0.75);
+  }
+  .mundo-el {
+    background: radial-gradient(circle at 30% 30%, #b5e3ff, var(--celeste));
+    box-shadow: 0 0 28px rgba(110, 200, 255, 0.75);
+  }
+  .puente-linea {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    height: 6px;
+    width: 0%;
+    max-width: 68%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--rosa), var(--amarillo), var(--celeste));
+    box-shadow: 0 0 18px var(--amarillo);
+    transition: width 0.9s ease, opacity 0.6s ease;
+    z-index: 1;
+  }
+  .corazon-union {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) scale(0.2);
+    opacity: 0;
+    font-size: 3.4rem;
+    filter: drop-shadow(0 0 22px rgba(255, 122, 168, 0.9));
+    transition: transform 0.8s cubic-bezier(0.2, 1.4, 0.4, 1), opacity 0.6s ease;
+    z-index: 3;
+  }
+  .unidos .mundo-ella { transform: translateX(76px) scale(0.75); opacity: 0.25; }
+  .unidos .mundo-el { transform: translateX(-76px) scale(0.75); opacity: 0.25; }
+  .unidos .corazon-union { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+
+  .frase-puente-card {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 224, 138, 0.3);
+    border-radius: 16px;
+    padding: 20px 18px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+    min-height: 124px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .frase-puente-etiqueta {
+    font: 700 1.45rem Caveat, cursive;
+    color: var(--amarillo);
+    margin-bottom: 6px;
+  }
+  .frase-puente-texto {
+    font-size: 1.02rem;
+    line-height: 1.55;
+  }
+
+  /* Carta final */
+  #carta-final {
+    width: 100%;
+    max-width: 390px;
+    background: rgba(255, 255, 255, 0.96);
+    color: var(--morado);
+    border-radius: 16px;
+    padding: 26px 22px;
+    text-align: left;
+    box-shadow: 0 0 42px rgba(255, 224, 138, 0.45);
+    animation: aparecer 0.8s ease;
+  }
+  #carta-final h2 {
+    font: 700 2rem Caveat, cursive;
+    color: #b8326a;
+    margin-bottom: 12px;
+  }
+  #carta-final p {
+    font-size: 0.98rem;
+    line-height: 1.6;
+    margin-bottom: 12px;
+  }
+  #carta-final .firma {
+    font: 700 1.4rem Caveat, cursive;
+    text-align: right;
+    color: var(--morado);
+    margin-top: 8px;
+    margin-bottom: 0;
+  }
+
+  /* Modal Cargar Fotos */
+  #modal-fotos {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 10, 35, 0.86);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 50;
+  }
+  .modal-card {
+    width: 100%;
+    max-width: 400px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #231546;
+    border: 1px solid rgba(255, 224, 138, 0.3);
+    border-radius: 18px;
+    padding: 20px 18px;
+    text-align: left;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+  }
+  .modal-card h2 {
+    font: 700 1.8rem Caveat, cursive;
+    color: var(--amarillo);
+    text-align: center;
+    margin-bottom: 6px;
+  }
+  .modal-sub {
+    font-size: 0.85rem;
+    opacity: 0.88;
+    text-align: center;
+    margin-bottom: 14px;
+    line-height: 1.4;
+  }
+  .rol-selector {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .rol-btn {
+    padding: 10px 8px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--texto);
+    border: 2px solid transparent;
+    font-size: 0.88rem;
+  }
+  .rol-btn.activo-ella {
+    border-color: var(--rosa);
+    background: rgba(255, 122, 168, 0.2);
+  }
+  .rol-btn.activo-el {
+    border-color: var(--celeste);
+    background: rgba(110, 200, 255, 0.2);
+  }
+  .drop-zona {
+    display: block;
+    border: 2px dashed rgba(255, 224, 138, 0.45);
+    border-radius: 14px;
+    padding: 16px 12px;
+    text-align: center;
+    cursor: pointer;
+    margin-bottom: 14px;
+    background: rgba(255, 255, 255, 0.04);
+  }
+  .drop-zona input { display: none; }
+  .slots-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .slot-item {
+    background: rgba(255, 255, 255, 0.07);
+    border-radius: 10px;
+    padding: 6px;
+    text-align: center;
+    font-size: 0.72rem;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .slot-item.ella { border-color: rgba(255, 122, 168, 0.55); }
+  .slot-item.el { border-color: rgba(110, 200, 255, 0.55); }
+  .slot-thumb {
+    width: 100%;
+    height: 54px;
+    object-fit: cover;
+    border-radius: 6px;
+    margin-bottom: 4px;
+    background: rgba(0, 0, 0, 0.25);
+  }
+  .modal-acciones {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .modal-acciones button {
+    width: 100%;
+    margin-top: 0;
+  }
+  .estado-guardado {
+    font-size: 0.8rem;
+    color: var(--amarillo);
+    text-align: center;
+    min-height: 18px;
+    margin-bottom: 8px;
+  }
+
+  /* Corazones y destellos */
+  .corazon {
+    position: fixed;
+    bottom: -40px;
+    font-size: 24px;
+    pointer-events: none;
+    animation: subir 3s ease-in forwards;
+    z-index: 40;
+  }
+  @keyframes latir {
+    50% { transform: scale(1.07) rotate(-2deg); }
+  }
+  @keyframes salir {
+    from { transform: translateY(150px) scale(0.1) rotate(-20deg); opacity: 0; }
+  }
+  @keyframes subir {
+    to { transform: translateY(-110vh) rotate(30deg); opacity: 0; }
+  }
+  @keyframes aparecer {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+  <h1 id="titulo">Peque, tengo algo para ti</h1>
+
+  <!-- Pantalla 1: Caja de regalo -->
+  <button id="regalo" aria-label="Abrir el regalo">
+    <span class="caja"></span>
+    <span class="tapa"></span>
+  </button>
+  <p id="pista">Toca el regalo 🎁</p>
+  <button id="btn-cargar" class="btn-secundario" type="button">Cargar nuestras fotos 📷</button>
+
+  <!-- Pantalla 2: Tarjeta Polaroid -->
+  <div id="tarjeta" hidden aria-live="polite">
+    <img alt="">
+    <h2></h2>
+    <p></p>
+  </div>
+  <button id="sig" class="btn-principal" hidden type="button">Sacar otra foto</button>
+
+  <!-- Pantalla 3: Puente de luz -->
+  <section id="puente-escena" hidden aria-live="polite">
+    <div id="mundos-wrap" class="mundos-wrap">
+      <div class="mundo mundo-ella" aria-label="México">🇲🇽<span>Peque</span></div>
+      <div id="puente-linea" class="puente-linea"></div>
+      <div class="corazon-union" aria-hidden="true">❤️</div>
+      <div class="mundo mundo-el" aria-label="Guatemala">🇬🇹<span>Yo</span></div>
+    </div>
+    <div class="frase-puente-card">
+      <div id="puente-etiqueta" class="frase-puente-etiqueta"></div>
+      <p id="puente-texto" class="frase-puente-texto"></p>
+    </div>
+    <button id="btn-puente" class="btn-principal" type="button">Acercar nuestros mundos ✨</button>
+  </section>
+
+  <!-- Pantalla 4: Carta final -->
+  <article id="carta-final" hidden aria-live="polite">
+    <h2>Mi chaparrita,</h2>
+    <p>Si llegaste hasta aquí, quiero que te quedes con una certeza: gracias por estar conmigo en las buenas y en las malas. No todos se quedan cuando el camino se vuelve difícil o cuando la distancia pesa, pero tú sí te quedaste, y eso para mí lo vale todo.</p>
+    <p>Aunque hoy nos separen kilómetros entre Guatemala y México, mi lugar sigue siendo contigo. Quiero que tengas la seguridad de que te espero siempre, sin dudas y con el mismo cariño de cada día, porque cada prueba que superamos solo me confirma que eres tú.</p>
+    <p>Gracias por existir en mi vida y por enseñarme a amar así. Aquí estoy, siempre tuyo.</p>
+    <p class="firma">Con todo mi amor, desde Guatemala 🇬🇹💛🇲🇽</p>
+  </article>
+  <button id="btn-reiniciar" class="btn-principal" hidden type="button">Ver de nuevo</button>
+
+  <!-- Modal para cargar fotos de forma privada -->
+  <div id="modal-fotos" hidden role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+    <div class="modal-card">
+      <h2 id="modal-titulo">Nuestras fotos (100% privado)</h2>
+      <p class="modal-sub">Tus fotos se procesan solo en tu dispositivo; nunca se suben a internet. Elige de quién es la foto para asignar su color y su frase.</p>
+
+      <div class="rol-selector">
+        <button id="rol-ella" class="rol-btn activo-ella" type="button">🇲🇽 Foto de ella<br><small>(Brillo rosa)</small></button>
+        <button id="rol-el" class="rol-btn" type="button">🇬🇹 Foto de él<br><small>(Brillo celeste)</small></button>
+      </div>
+
+      <label class="drop-zona">
+        <input id="input-foto" type="file" accept="image/*" multiple>
+        <span id="drop-texto">Toca aquí para elegir hasta 3 fotos de <strong>Ella (Mi Peque)</strong></span>
+      </label>
+
+      <div id="slots-grid" class="slots-grid"></div>
+      <div id="estado-guardado" class="estado-guardado"></div>
+
+      <div class="modal-acciones">
+        <button id="btn-descargar-prueba" class="btn-principal" type="button">Descargar prueba.html con fotos</button>
+        <button id="btn-limpiar-fotos" class="btn-secundario" type="button">Quitar fotos cargadas</button>
+        <button id="btn-cerrar-modal" class="btn-secundario" type="button">Listo, volver al regalo</button>
+      </div>
+    </div>
+  </div>
+
+<script id="embedded-fotos-script">
+  window.EMBEDDED_FOTOS = window.EMBEDDED_FOTOS || null;
+</script>
+<script>
+  const TARJETAS_CONFIG = [
+    { key: "peque1", rol: "ella", titulo: "Mi Peque 🇲🇽", color: "#ff7aa8", ruta: "fotos/peque1.jpg", frase: "Gracias por quedarte, incluso cuando la distancia pesa." },
+    { key: "yo1",    rol: "el",   titulo: "Yo 🇬🇹",       color: "#6ec8ff", ruta: "fotos/yo1.jpg",    frase: "Desde aquí te pienso todos los días." },
+    { key: "peque2", rol: "ella", titulo: "Mi Peque 🇲🇽", color: "#ff7aa8", ruta: "fotos/peque2.jpg", frase: "Gracias por tu paciencia cuando llegaron las dudas." },
+    { key: "yo2",    rol: "el",   titulo: "Yo 🇬🇹",       color: "#6ec8ff", ruta: "fotos/yo2.jpg",    frase: "Te sigo eligiendo, hoy y mañana." },
+    { key: "peque3", rol: "ella", titulo: "Mi Peque 🇲🇽", color: "#ff7aa8", ruta: "fotos/peque3.jpg", frase: "Gracias por enseñarme un amor que no conocía." },
+    { key: "yo3",    rol: "el",   titulo: "Yo 🇬🇹",       color: "#6ec8ff", ruta: "fotos/yo3.jpg",    frase: "Mi corazón ya sabe el camino hasta ti." }
+  ];
+
+  const FRASES_PUENTE = [
+    { etiqueta: "La distancia", texto: "Hay kilómetros entre nosotros, peque, pero ninguno ha podido alejarte de mi corazón." },
+    { etiqueta: "Las dudas", texto: "Hubo días de preguntas y miedo, y aun así seguimos eligiéndonos." },
+    { etiqueta: "El amor que nunca tuve", texto: "Contigo conocí un amor que nunca antes había tenido. Gracias por dármelo." }
+  ];
+
+  const STORAGE_KEY = "regalo_peque_fotos_v1";
+  let fotosMemoria = loadInitialFotos();
+  let rolActual = "ella";
+  let indiceFoto = 0;
+  let indicePuente = 0;
+
+  const titulo = document.getElementById("titulo");
+  const regalo = document.getElementById("regalo");
+  const pista = document.getElementById("pista");
+  const btnCargar = document.getElementById("btn-cargar");
+  const tarjeta = document.getElementById("tarjeta");
+  const imgEl = tarjeta.querySelector("img");
+  const h2El = tarjeta.querySelector("h2");
+  const pEl = tarjeta.querySelector("p");
+  const btnSig = document.getElementById("sig");
+
+  const puenteEscena = document.getElementById("puente-escena");
+  const mundosWrap = document.getElementById("mundos-wrap");
+  const puenteLinea = document.getElementById("puente-linea");
+  const puenteEtiqueta = document.getElementById("puente-etiqueta");
+  const puenteTexto = document.getElementById("puente-texto");
+  const btnPuente = document.getElementById("btn-puente");
+
+  const cartaFinal = document.getElementById("carta-final");
+  const btnReiniciar = document.getElementById("btn-reiniciar");
+
+  const modalFotos = document.getElementById("modal-fotos");
+  const rolEllaBtn = document.getElementById("rol-ella");
+  const rolElBtn = document.getElementById("rol-el");
+  const dropTexto = document.getElementById("drop-texto");
+  const inputFoto = document.getElementById("input-foto");
+  const slotsGrid = document.getElementById("slots-grid");
+  const estadoGuardado = document.getElementById("estado-guardado");
+
+  function loadInitialFotos() {
+    if (window.EMBEDDED_FOTOS) return { ...window.EMBEDDED_FOTOS };
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveFotosLocal() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(fotosMemoria));
+      estadoGuardado.textContent = "Fotos guardadas en este navegador.";
+    } catch {
+      estadoGuardado.textContent = "Fotos listas en memoria (demasiado grandes para guardar en caché, pero funcionan ahora y en prueba.html).";
+    }
+  }
+
+  function placeholderSvg(item) {
+    const emoji = item.rol === "ella" ? "🇲🇽" : "🇬🇹";
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240" viewBox="0 0 320 240"><rect width="320" height="240" fill="#231546"/><circle cx="160" cy="100" r="46" fill="${item.color}" opacity="0.25"/><text x="160" y="114" font-size="44" text-anchor="middle">${emoji}</text><text x="160" y="175" font-size="15" font-family="sans-serif" fill="#fff4f7" text-anchor="middle">Usa "Cargar nuestras fotos"</text><text x="160" y="196" font-size="13" font-family="sans-serif" fill="#ffe08a" text-anchor="middle">para poner aquí tu foto (${item.key})</text></svg>`;
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+
+  function lanzarParticulas(cantidad) {
+    const simbolos = ["💖", "✨", "💛", "💜", "💫"];
+    for (let i = 0; i < cantidad; i++) {
+      const span = document.createElement("span");
+      span.className = "corazon";
+      span.textContent = simbolos[i % simbolos.length];
+      span.style.left = Math.random() * 92 + "vw";
+      span.style.animationDelay = (Math.random() * 0.6) + "s";
+      span.style.fontSize = (18 + Math.random() * 14) + "px";
+      document.body.appendChild(span);
+      setTimeout(() => span.remove(), 3600);
+    }
+  }
+
+  function mostrarTarjeta(idx) {
+    const item = TARJETAS_CONFIG[idx];
+    tarjeta.hidden = false;
+    tarjeta.classList.remove("salir");
+    void tarjeta.offsetWidth;
+    tarjeta.classList.add("salir");
+
+    tarjeta.style.setProperty("--c", item.color);
+    const src = fotosMemoria[item.key] || item.ruta;
+    imgEl.onerror = () => {
+      imgEl.onerror = null;
+      imgEl.src = placeholderSvg(item);
+    };
+    imgEl.src = src;
+    imgEl.alt = `${item.titulo} — ${item.frase}`;
+    h2El.textContent = item.titulo;
+    pEl.textContent = item.frase;
+
+    if (idx === TARJETAS_CONFIG.length - 1) {
+      lanzarParticulas(22);
+      btnSig.textContent = "Unir nuestros mundos ✨";
+    } else {
+      btnSig.textContent = "Sacar otra foto";
+    }
+  }
+
+  function iniciarPuente() {
+    tarjeta.hidden = true;
+    btnSig.hidden = true;
+    titulo.textContent = "Dos mundos que se unen";
+    puenteEscena.hidden = false;
+    indicePuente = 0;
+    actualizarPuente(0);
+  }
+
+  function actualizarPuente(step) {
+    const data = FRASES_PUENTE[step];
+    puenteEtiqueta.textContent = data.etiqueta;
+    puenteTexto.textContent = data.texto;
+
+    const anchos = ["28%", "56%", "68%"];
+    puenteLinea.style.width = anchos[step];
+
+    if (step === 2) {
+      mundosWrap.classList.add("unidos");
+      lanzarParticulas(24);
+      btnPuente.textContent = "Leer mi carta 💌";
+    } else {
+      mundosWrap.classList.remove("unidos");
+      btnPuente.textContent = "Seguir acercándonos ✨";
+    }
+  }
+
+  function mostrarCarta() {
+    puenteEscena.hidden = true;
+    titulo.textContent = "Para ti, siempre";
+    cartaFinal.hidden = false;
+    btnReiniciar.hidden = false;
+    lanzarParticulas(18);
+  }
+
+  function reiniciarTodo() {
+    cartaFinal.hidden = true;
+    btnReiniciar.hidden = true;
+    puenteEscena.hidden = true;
+    tarjeta.hidden = true;
+    btnSig.hidden = true;
+    mundosWrap.classList.remove("unidos");
+    puenteLinea.style.width = "0%";
+
+    titulo.textContent = "Peque, tengo algo para ti";
+    regalo.classList.remove("abierto");
+    regalo.hidden = false;
+    pista.hidden = false;
+    btnCargar.hidden = !!window.EMBEDDED_FOTOS;
+    indiceFoto = 0;
+    indicePuente = 0;
+  }
+
+  // Eventos del flujo principal
+  regalo.addEventListener("click", () => {
+    regalo.classList.add("abierto");
+    pista.hidden = true;
+    btnCargar.hidden = true;
+    lanzarParticulas(16);
+
+    setTimeout(() => {
+      regalo.hidden = true;
+      titulo.textContent = "Dos mundos, un solo corazón";
+      indiceFoto = 0;
+      mostrarTarjeta(indiceFoto);
+      btnSig.hidden = false;
+    }, 650);
+  });
+
+  btnSig.addEventListener("click", () => {
+    if (indiceFoto < TARJETAS_CONFIG.length - 1) {
+      indiceFoto++;
+      lanzarParticulas(6);
+      mostrarTarjeta(indiceFoto);
+    } else {
+      iniciarPuente();
+    }
+  });
+
+  btnPuente.addEventListener("click", () => {
+    if (indicePuente < FRASES_PUENTE.length - 1) {
+      indicePuente++;
+      lanzarParticulas(8);
+      actualizarPuente(indicePuente);
+    } else {
+      mostrarCarta();
+    }
+  });
+
+  btnReiniciar.addEventListener("click", reiniciarTodo);
+
+  // Lógica de carga privada de fotos
+  function renderSlots() {
+    slotsGrid.innerHTML = "";
+    TARJETAS_CONFIG.forEach((item) => {
+      const div = document.createElement("div");
+      div.className = `slot-item ${item.rol}`;
+      const src = fotosMemoria[item.key];
+      div.innerHTML = src
+        ? `<img class="slot-thumb" src="${src}" alt="${item.key}"><div>${item.rol === "ella" ? "🇲🇽 Ella" : "🇬🇹 Él"} (${item.key.slice(-1)})</div>`
+        : `<div class="slot-thumb" style="display:flex;align-items:center;justify-content:center;opacity:.5;">Vacío</div><div>${item.rol === "ella" ? "🇲🇽 Ella" : "🇬🇹 Él"} (${item.key.slice(-1)})</div>`;
+      slotsGrid.appendChild(div);
+    });
+  }
+
+  function cambiarRol(rol) {
+    rolActual = rol;
+    rolEllaBtn.classList.toggle("activo-ella", rol === "ella");
+    rolElBtn.classList.toggle("activo-el", rol === "el");
+    dropTexto.innerHTML = rol === "ella"
+      ? 'Toca aquí para elegir hasta 3 fotos de <strong>Ella (Mi Peque 🇲🇽)</strong>'
+      : 'Toca aquí para elegir hasta 3 fotos de <strong>Él (Yo 🇬🇹)</strong>';
+  }
+
+  function comprimirImagen(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 960;
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            const ratio = Math.min(maxDim / width, maxDim / height);
+            width = Math.round(width * ratio);
+            height = Math.round(height * ratio);
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL("image/jpeg", 0.85));
+        };
+        img.onerror = reject;
+        img.src = e.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  btnCargar.addEventListener("click", () => {
+    renderSlots();
+    modalFotos.hidden = false;
+  });
+
+  document.getElementById("btn-cerrar-modal").addEventListener("click", () => {
+    modalFotos.hidden = true;
+  });
+
+  rolEllaBtn.addEventListener("click", () => cambiarRol("ella"));
+  rolElBtn.addEventListener("click", () => cambiarRol("el"));
+
+  inputFoto.addEventListener("change", async (e) => {
+    const files = Array.from(e.target.files || []).slice(0, 3);
+    if (!files.length) return;
+    const prefix = rolActual === "ella" ? "peque" : "yo";
+    const keys = [`${prefix}1`, `${prefix}2`, `${prefix}3`];
+    const emptyKeys = keys.filter((k) => !fotosMemoria[k]);
+    const targetKeys = emptyKeys.length >= files.length ? emptyKeys : keys;
+
+    estadoGuardado.textContent = "Procesando fotos...";
+    for (let i = 0; i < files.length; i++) {
+      fotosMemoria[targetKeys[i]] = await comprimirImagen(files[i]);
+    }
+    inputFoto.value = "";
+    saveFotosLocal();
+    renderSlots();
+  });
+
+  document.getElementById("btn-limpiar-fotos").addEventListener("click", () => {
+    fotosMemoria = {};
+    localStorage.removeItem(STORAGE_KEY);
+    estadoGuardado.textContent = "Fotos eliminadas del navegador.";
+    renderSlots();
+  });
+
+  document.getElementById("btn-descargar-prueba").addEventListener("click", () => {
+    const clone = document.documentElement.cloneNode(true);
+    const modal = clone.querySelector("#modal-fotos");
+    if (modal) modal.hidden = true;
+    const btnCargarClone = clone.querySelector("#btn-cargar");
+    if (btnCargarClone) btnCargarClone.hidden = true;
+    const embedded = clone.querySelector("#embedded-fotos-script");
+    if (embedded) {
+      embedded.textContent = `window.EMBEDDED_FOTOS = ${JSON.stringify(fotosMemoria)};`;
+    }
+    const htmlFinal = "<!DOCTYPE html>\n" + clone.outerHTML;
+    const blob = new Blob([htmlFinal], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "prueba.html";
+    a.click();
+    URL.revokeObjectURL(url);
+    estadoGuardado.textContent = "prueba.html descargado con tus fotos incrustadas.";
+  });
+
+  if (window.EMBEDDED_FOTOS) {
+    btnCargar.hidden = true;
+  }
+</script>
+</body>
+</html>
